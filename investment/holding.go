@@ -1,4 +1,4 @@
-package model
+package investment
 
 // Holding is a portfolio position tracked in the holdings table.
 // Nullable numeric fields are pointers so partial updates can distinguish

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 注册 invest-system 的 bubbles 定时流水线（5 条）
+# 注册 investment 的 bubbles 定时流水线（5 条）
 # 用法: ./create-tasks.sh [--dry-run]
 # 依赖: bubblesd 运行中（bubbles 会自动拉起）；agent 配置为 pi
 #

@@ -1,4 +1,14 @@
-package store
+// Package investment is the home of the investment analysis system.
+//
+// It owns the portfolio (holdings) domain: the holdings table schema, the
+// ticker/state model and the stop-loss/target/review/decision-log fields that
+// the investment decision pipeline records. The rest of bubbles reaches it
+// through a single entry point, New, plus the Service methods and Holding type.
+//
+// The package intentionally depends only on the standard library and
+// go-sqlite3, and never imports github.com/pauluszhou/bubbles/internal/..., so
+// the whole directory can be lifted into its own repository later.
+package investment
 
 import (
 	"database/sql"
@@ -7,8 +17,47 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pauluszhou/bubbles/internal/model"
+	_ "github.com/mattn/go-sqlite3"
 )
+
+// schema is owned by this package: the holdings table travels with the
+// investment system. CREATE IF NOT EXISTS keeps existing databases working.
+const schema = `
+	CREATE TABLE IF NOT EXISTS holdings (
+		ticker      TEXT PRIMARY KEY,
+		name        TEXT NOT NULL,
+		market      TEXT DEFAULT '',
+		qty         REAL DEFAULT NULL,
+		cost        REAL DEFAULT NULL,
+		state       TEXT DEFAULT 'holding',
+		hypothesis  TEXT DEFAULT '',
+		stop_loss   REAL DEFAULT NULL,
+		target      REAL DEFAULT NULL,
+		review_date TEXT DEFAULT '',
+		decision    TEXT DEFAULT '',
+		notes       TEXT DEFAULT '',
+		updated_at  DATETIME NOT NULL
+	);
+`
+
+// Service is the investment analysis system's programmatic entry point. It is
+// backed by the shared bubblesd SQLite handle (tasks and holdings live in the
+// same database file) but owns nothing outside the investment domain.
+type Service struct {
+	db *sql.DB
+}
+
+// New initialises the investment system on an opened database handle and
+// migrates its schema. It is the only constructor callers need.
+func New(db *sql.DB) (*Service, error) {
+	if db == nil {
+		return nil, fmt.Errorf("investment: nil database handle")
+	}
+	if _, err := db.Exec(schema); err != nil {
+		return nil, fmt.Errorf("investment: migrate holdings: %w", err)
+	}
+	return &Service{db: db}, nil
+}
 
 // holdingUpdatable is the whitelist of columns that partial updates may set.
 var holdingUpdatable = map[string]bool{
@@ -18,7 +67,7 @@ var holdingUpdatable = map[string]bool{
 }
 
 // GetHolding returns one holding, or sql.ErrNoRows when unknown.
-func (s *Store) GetHolding(ticker string) (*model.Holding, error) {
+func (s *Service) GetHolding(ticker string) (*Holding, error) {
 	row := s.db.QueryRow(`
 		SELECT ticker, name, market, qty, cost, state, hypothesis,
 		       stop_loss, target, review_date, decision, notes, updated_at
@@ -27,7 +76,7 @@ func (s *Store) GetHolding(ticker string) (*model.Holding, error) {
 }
 
 // ListHoldings returns all holdings ordered by ticker.
-func (s *Store) ListHoldings() ([]model.Holding, error) {
+func (s *Service) ListHoldings() ([]Holding, error) {
 	rows, err := s.db.Query(`
 		SELECT ticker, name, market, qty, cost, state, hypothesis,
 		       stop_loss, target, review_date, decision, notes, updated_at
@@ -37,7 +86,7 @@ func (s *Store) ListHoldings() ([]model.Holding, error) {
 	}
 	defer rows.Close()
 
-	var holdings []model.Holding
+	var holdings []Holding
 	for rows.Next() {
 		h, err := scanHoldingRow(rows)
 		if err != nil {
@@ -51,7 +100,7 @@ func (s *Store) ListHoldings() ([]model.Holding, error) {
 // UpsertHolding inserts or partially updates a holding. Only whitelisted
 // columns in fields are applied; omitted fields keep their stored values on
 // update and take defaults on insert. Returns created=true for inserts.
-func (s *Store) UpsertHolding(ticker string, fields map[string]any) (bool, error) {
+func (s *Service) UpsertHolding(ticker string, fields map[string]any) (bool, error) {
 	if ticker == "" {
 		return false, fmt.Errorf("ticker is required")
 	}
@@ -115,7 +164,7 @@ func (s *Store) UpsertHolding(ticker string, fields map[string]any) (bool, error
 }
 
 // DeleteHolding removes a holding. Returns sql.ErrNoRows when unknown.
-func (s *Store) DeleteHolding(ticker string) error {
+func (s *Service) DeleteHolding(ticker string) error {
 	res, err := s.db.Exec("DELETE FROM holdings WHERE ticker = ?", ticker)
 	if err != nil {
 		return err
@@ -134,9 +183,9 @@ type rowScanner interface {
 	Scan(dest ...any) error
 }
 
-func scanHolding(row rowScanner) (*model.Holding, error) {
+func scanHolding(row rowScanner) (*Holding, error) {
 	var (
-		h     model.Holding
+		h     Holding
 		qty   sql.NullFloat64
 		cost  sql.NullFloat64
 		stop  sql.NullFloat64
@@ -156,7 +205,7 @@ func scanHolding(row rowScanner) (*model.Holding, error) {
 	return &h, nil
 }
 
-func scanHoldingRow(rows *sql.Rows) (*model.Holding, error) {
+func scanHoldingRow(rows *sql.Rows) (*Holding, error) {
 	return scanHolding(rows)
 }
 

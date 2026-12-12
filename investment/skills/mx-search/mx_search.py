@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # mx_search - 妙想资讯搜索 skill
 # 基于东方财富妙想搜索API提供金融资讯搜索能力
-# 默认输出目录: ${INVEST_ROOT}/mx_data/output/（INVEST_ROOT 默认 invest-system 包根）
+# 默认输出目录: ${INVEST_ROOT}/mx_data/output/（INVEST_ROOT 默认 investment 包根）
 
 import os
 

@@ -107,11 +107,11 @@ type HoldingUpsertParams struct {
 
 type HoldingResult struct {
 	Created bool        `json:"created,omitempty"`
-	Holding interface{} `json:"holding,omitempty"` // model.Holding
+	Holding interface{} `json:"holding,omitempty"` // investment.Holding
 }
 
 type HoldingListResult struct {
-	Holdings []interface{} `json:"holdings"` // []model.Holding
+	Holdings []interface{} `json:"holdings"` // []investment.Holding
 	Count    int           `json:"count"`
 }
 

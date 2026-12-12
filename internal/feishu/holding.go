@@ -8,13 +8,14 @@ import (
 
 	"github.com/larksuite/oapi-sdk-go/v3/channel/types"
 
-	"github.com/pauluszhou/bubbles/internal/model"
+	"github.com/pauluszhou/bubbles/investment"
 )
 
-// HoldingStore is the subset of store.Store used by the /holding command.
+// HoldingStore is the subset of the investment analysis system used by the
+// /holding command. *investment.Service satisfies it.
 type HoldingStore interface {
-	ListHoldings() ([]model.Holding, error)
-	GetHolding(ticker string) (*model.Holding, error)
+	ListHoldings() ([]investment.Holding, error)
+	GetHolding(ticker string) (*investment.Holding, error)
 	UpsertHolding(ticker string, fields map[string]any) (bool, error)
 	DeleteHolding(ticker string) error
 }

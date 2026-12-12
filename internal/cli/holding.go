@@ -9,7 +9,7 @@ import (
 
 	"github.com/pauluszhou/bubbles/internal/daemon"
 	"github.com/pauluszhou/bubbles/internal/ipc"
-	"github.com/pauluszhou/bubbles/internal/model"
+	"github.com/pauluszhou/bubbles/investment"
 )
 
 var holdingCmd = &cobra.Command{
@@ -28,8 +28,8 @@ var holdingListCmd = &cobra.Command{
 			return err
 		}
 		var result struct {
-			Holdings []model.Holding `json:"holdings"`
-			Count    int             `json:"count"`
+			Holdings []investment.Holding `json:"holdings"`
+			Count    int                  `json:"count"`
 		}
 		if err := unmarshalResult(resp, &result); err != nil {
 			return err
@@ -176,7 +176,7 @@ func unmarshalResult(resp *ipc.Response, out interface{}) error {
 	return json.Unmarshal(raw, out)
 }
 
-func resultHolding(resp *ipc.Response) (*model.Holding, error) {
+func resultHolding(resp *ipc.Response) (*investment.Holding, error) {
 	var result ipc.HoldingResult
 	if err := unmarshalResult(resp, &result); err != nil {
 		return nil, err
@@ -185,14 +185,14 @@ func resultHolding(resp *ipc.Response) (*model.Holding, error) {
 	if err != nil {
 		return nil, err
 	}
-	var h model.Holding
+	var h investment.Holding
 	if err := json.Unmarshal(raw, &h); err != nil {
 		return nil, err
 	}
 	return &h, nil
 }
 
-func printHolding(h *model.Holding) {
+func printHolding(h *investment.Holding) {
 	fmt.Printf("  ticker:     %s\n", h.Ticker)
 	fmt.Printf("  name:       %s\n", h.Name)
 	fmt.Printf("  market:     %s\n", h.Market)

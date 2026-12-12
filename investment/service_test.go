@@ -1,12 +1,28 @@
-package store
+package investment
 
 import (
 	"database/sql"
+	"path/filepath"
 	"testing"
 )
 
+func newTestService(t *testing.T) (*Service, func()) {
+	t.Helper()
+	dbPath := filepath.Join(t.TempDir(), "test.db")
+	db, err := sql.Open("sqlite3", dbPath)
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	s, err := New(db)
+	if err != nil {
+		db.Close()
+		t.Fatalf("new service: %v", err)
+	}
+	return s, func() { db.Close() }
+}
+
 func TestHoldingsCRUD(t *testing.T) {
-	s, cleanup := newTestStore(t)
+	s, cleanup := newTestService(t)
 	defer cleanup()
 
 	// create requires name

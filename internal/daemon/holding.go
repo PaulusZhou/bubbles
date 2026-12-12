@@ -7,10 +7,24 @@ import (
 	"log/slog"
 
 	"github.com/pauluszhou/bubbles/internal/ipc"
+	"github.com/pauluszhou/bubbles/investment"
 )
 
+// investmentService returns the wired investment module or an error when the
+// daemon was started without it (composition root forgot SetInvestment).
+func (s *Scheduler) investmentService() (*investment.Service, error) {
+	if s.investment == nil {
+		return nil, fmt.Errorf("investment module not initialised")
+	}
+	return s.investment, nil
+}
+
 func (s *Scheduler) handleHoldingList(json.RawMessage) (interface{}, error) {
-	holdings, err := s.store.ListHoldings()
+	inv, err := s.investmentService()
+	if err != nil {
+		return nil, err
+	}
+	holdings, err := inv.ListHoldings()
 	if err != nil {
 		return nil, fmt.Errorf("list holdings: %w", err)
 	}
@@ -29,7 +43,11 @@ func (s *Scheduler) handleHoldingGet(raw json.RawMessage) (interface{}, error) {
 	if p.Ticker == "" {
 		return nil, fmt.Errorf("ticker is required")
 	}
-	h, err := s.store.GetHolding(p.Ticker)
+	inv, err := s.investmentService()
+	if err != nil {
+		return nil, err
+	}
+	h, err := inv.GetHolding(p.Ticker)
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("holding not found: %s", p.Ticker)
 	}
@@ -83,11 +101,15 @@ func (s *Scheduler) handleHoldingUpsert(raw json.RawMessage) (interface{}, error
 		fields["notes"] = *p.Notes
 	}
 
-	created, err := s.store.UpsertHolding(p.Ticker, fields)
+	inv, err := s.investmentService()
 	if err != nil {
 		return nil, err
 	}
-	h, err := s.store.GetHolding(p.Ticker)
+	created, err := inv.UpsertHolding(p.Ticker, fields)
+	if err != nil {
+		return nil, err
+	}
+	h, err := inv.GetHolding(p.Ticker)
 	if err != nil {
 		return nil, fmt.Errorf("reload holding: %w", err)
 	}
@@ -103,7 +125,11 @@ func (s *Scheduler) handleHoldingDelete(raw json.RawMessage) (interface{}, error
 	if p.Ticker == "" {
 		return nil, fmt.Errorf("ticker is required")
 	}
-	if err := s.store.DeleteHolding(p.Ticker); err != nil {
+	inv, err := s.investmentService()
+	if err != nil {
+		return nil, err
+	}
+	if err := inv.DeleteHolding(p.Ticker); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("holding not found: %s", p.Ticker)
 		}

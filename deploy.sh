@@ -36,7 +36,7 @@ fi
 mkdir -p "$HOME/.bubbles"
 if [ ! -f "$HOME/.bubbles/config.yaml" ]; then
   cat > "$HOME/.bubbles/config.yaml" <<EOF
-# bubbles 配置（deploy.sh 引导生成，按需修改后重跑 ./deploy.sh 或 invest-system/install.sh）
+# bubbles 配置（deploy.sh 引导生成，按需修改后重跑 ./deploy.sh 或 investment/install.sh）
 feishu_chat_id: ""             # 飞书会话 ID
 feishu_drive_folder: ""        # 云文档文件夹 token（可选）
 work_dir: $REPO                # ★ 投资工作区（skills/agents/prompts 与数据都装到这里）
@@ -50,8 +50,8 @@ else
 fi
 echo "  ℹ 如需安装到别的工作区：改 config 的 work_dir 后重跑 ./deploy.sh"
 
-# 4) invest-system 装配（同步 .pi/{skills,agents,prompts} + 数据骨架到 work_dir）
-"$REPO/invest-system/install.sh"
+# 4) investment 装配（同步 .pi/{skills,agents,prompts} + 数据骨架到 work_dir）
+"$REPO/investment/install.sh"
 
 # 5) pi 联网能力
 if ! pi list 2>/dev/null | grep -q "pi-web-access"; then
@@ -64,6 +64,6 @@ echo "✅ 自动步骤完成。剩余手动步骤（详见 DEPLOY.md）："
 echo "   1. ~/.bubbles/config.yaml 补 feishu_chat_id（work_dir 已就位）"
 echo "   2. export FEISHU_APP_ID=... FEISHU_APP_SECRET=...（写入 ~/.bashrc / ~/.zshrc）"
 echo "   3. 录入持仓：bubbles holding set <ticker> --name ... --qty ... --cost ..."
-echo "   4. ./invest-system/create-tasks.sh 注册定时流水线"
+echo "   4. ./investment/create-tasks.sh 注册定时流水线"
 echo "   5. 云文档同步：npx @larksuite/cli@latest install && lark-cli auth login --domain drive,docs,markdown"
 echo "   6. 按 DEPLOY.md 验证清单逐项检查（skill 验证用 pi --print --approve）"

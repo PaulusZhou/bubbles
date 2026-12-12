@@ -72,9 +72,9 @@ var uploadCmd = &cobra.Command{
 	Short: "上传文档到飞书云文档（目录递归镜像，增量同步）",
 	Long: `把本地文档上传到飞书云文档文件夹：
 
-  bubbles upload invest-system                    # 目录递归（镜像子目录结构）
+  bubbles upload investment                    # 目录递归（镜像子目录结构）
   bubbles upload decision-log.md policy.yaml      # 指定文件
-  bubbles upload invest-system --folder fldXXXX   # 指定目标文件夹（覆盖配置）
+  bubbles upload investment --folder fldXXXX   # 指定目标文件夹（覆盖配置）
 
 增量同步：未变化跳过；变化的删除旧文件后重传；目录结构在云文档侧自动创建。
 目标文件夹取 --folder > 配置 feishu_drive_folder > 环境 FEISHU_DRIVE_FOLDER。

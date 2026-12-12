@@ -30,7 +30,7 @@ Thumbs.db
 # Bubbles data
 .bubbles/
 
-# invest-system workspace artifacts (install.sh syncs skills/agents/prompts + data here when work_dir=repo)
+# investment workspace artifacts (install.sh syncs skills/agents/prompts + data here when work_dir=repo)
 /skills/
 /agents/
 /prompts/

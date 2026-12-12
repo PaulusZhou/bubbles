@@ -147,6 +147,16 @@ bubbles logs <task-id> --last   # 查看最近一次
 - `0 9 * * 1-5` — 工作日每天 9 点
 - `0 0 1 * *` — 每月 1 号零点
 
+## 投资分析系统（investment/）
+
+仓库内置一套决策驱动的个人投资分析系统，独立放在 `investment/`，与调度/飞书等宿主代码解耦，可单独演进：
+
+- **Go 模块**：`package investment`，唯一入口 `investment.New(db)`，提供持仓（holdings）CRUD；bubblesd 在启动时装配
+- **技能包**：13 个 pi skill + agents/prompts，`investment/install.sh` 装配、`investment/create-tasks.sh` 注册定时流水线
+- **入口**：CLI `bubbles holding list|get|set|rm`、飞书 `/holding`、pi 工具 `bubbles_holding`
+
+详见 [`investment/README.md`](investment/README.md)。
+
 ## License
 
 MIT

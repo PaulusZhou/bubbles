@@ -4,7 +4,7 @@
 用法:
   python3 scripts/risk_check.py <决策书.md> [--policy policy.yaml] [--stock-type growth|value|cyclical|speculative]
 
-规则来源: policy.yaml（INVEST_ROOT 或 invest-system 包根，--policy 可指定）
+规则来源: policy.yaml（INVEST_ROOT 或 investment 包根，--policy 可指定）
 退出码: 0 = 放行(或仅警告)  1 = 阻断  2 = 输入错误
 """
 import argparse

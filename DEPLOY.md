@@ -1,7 +1,7 @@
 # Bubbles 部署指南（新机器，git clone 起步）
 
 > 目标：一台新 Mac/Linux 本地机，从 `git clone` 到完整运行投资决策系统，**无需任何历史数据**。
-> 系统完全自包含：`invest-system/` 技能包随仓库分发，**数据文档（policy.yaml / decision-log.md）随包在 git 中，运行产出也落在包目录**（`INVEST_ROOT` 可覆盖到别处）。
+> 系统完全自包含：`investment/` 技能包随仓库分发，**数据文档（policy.yaml / decision-log.md）随包在 git 中，运行产出也落在包目录**（`INVEST_ROOT` 可覆盖到别处）。
 
 ## 0. 前置依赖
 
@@ -22,7 +22,7 @@ git clone <repo-url> bubbles && cd bubbles
 ./deploy.sh
 ```
 
-`deploy.sh` 依次执行：依赖检查 → `make service`（构建 + 装 `/usr/local/bin` + 交给 systemd 托管启动 bubblesd；无 systemd 时回退 `make install` nohup 启动）→ pi 检查 → `invest-system/install.sh`（skills/agents/prompts + subagent 扩展）→ 提示补配置。
+`deploy.sh` 依次执行：依赖检查 → `make service`（构建 + 装 `/usr/local/bin` + 交给 systemd 托管启动 bubblesd；无 systemd 时回退 `make install` nohup 启动）→ pi 检查 → `investment/install.sh`（skills/agents/prompts + subagent 扩展）→ 提示补配置。
 
 > **daemon 托管**：推荐 `make service`，systemd 会在 bubblesd 崩溃/被杀/OOM 后自动拉起（`Restart=on-failure`）。
 > 管理用 `systemctl {status,stop,restart} bubblesd`；`bubbles daemon stop` 同样是优雅退出，不会被拉起。
@@ -77,17 +77,17 @@ export FEISHU_APP_SECRET=xxx
 ### 2.2 pi 侧装配（deploy.sh 已跑，换机器重跑幂等）
 ```bash
 pi install npm:pi-web-access        # 联网搜索/抓取/PDF/视频
-cd invest-system && ./install.sh    # 13 skills + 5 agents + 2 prompts + subagent 扩展
+cd investment && ./install.sh    # 13 skills + 5 agents + 2 prompts + subagent 扩展
 ```
 
 ### 2.3 知识库（全新构建，自动初始化）
-数据根默认就是 `invest-system/` 目录（git 管理），`install.sh` 初始化产出子目录：
+数据根默认就是 `investment/` 目录（git 管理），`install.sh` 初始化产出子目录：
 ```
 policy.yaml      # 投资政策（risk_check 机器校验）
 decision-log.md  # 决策日志
 stocks/ holding/daily/ industry/ events/ review/ rss-digest/ _snapshots/ mx_data/output/
 ```
-换目录：`export INVEST_ROOT=/your/path` 后重跑 `invest-system/install.sh`。
+换目录：`export INVEST_ROOT=/your/path` 后重跑 `investment/install.sh`。
 （可选）已有历史数据时，把旧文件拷入对应子目录即可，系统不依赖它们存在。
 
 ### 2.4 持仓主数据（SQLite，`~/.bubbles/bubbles.db` holdings 表）
@@ -98,7 +98,7 @@ bubbles holding set HK.01810 --name 小米集团 --market 港股 --qty 15800 --c
 
 ### 2.5 定时流水线
 ```bash
-cd invest-system && ./create-tasks.sh            # 5 条流水线
+cd investment && ./create-tasks.sh            # 5 条流水线
 ./create-tasks.sh --dry-run                      # 先预览
 bubbles list                                     # 确认
 ```
@@ -119,9 +119,9 @@ echo '{"keys":[...]}' > ~/.web_search_keys.json   # Tavily（可选）
 | 3 | `pi --print -p "列出你系统提示里所有 skill 的 name"` | 13 个 skill |
 | 4 | 飞书发 `/help`、`/holding` | 返回命令帮助/持仓表 |
 | 5 | `bubbles create -n 测试 -a "$(date -v+1M +%Y-%m-%dT%H:%M:%S)" -p "只回复 ok" && bubbles logs <id>` | 任务跑通 |
-| 6 | `python3 invest-system/skills/holding-decision-review/scripts/risk_check.py <决策书> --stock-type value` | 门槛可用 |
+| 6 | `python3 investment/skills/holding-decision-review/scripts/risk_check.py <决策书> --stock-type value` | 门槛可用 |
 | 7 | pi 里 `/持仓决策`（或 `/新股决策`） | subagent 三角流程跑通 |
-| 8 | `bubbles upload invest-system --dry-run` 后真实跑一次；`bubbles archive invest-system --dry-run` | 文档出现在飞书云文档；归档清单正常 |
+| 8 | `bubbles upload investment --dry-run` 后真实跑一次；`bubbles archive investment --dry-run` | 文档出现在飞书云文档；归档清单正常 |
 
 ## 4. 常见问题
 
@@ -129,8 +129,8 @@ echo '{"keys":[...]}' > ~/.web_search_keys.json   # Tavily（可选）
 |---|---|
 | `make build` 报 sqlite 相关错 | CGO 未开或缺 C 编译器 → 装 Xcode CLT；Makefile 已设 `CGO_ENABLED=1` |
 | go 版本报错 | 需 ≥1.26.3（go.mod），`go version` 核对 |
-| pi 里 skill 不出现 | `settings.json` 的 `skills` 路径是否指向 `invest-system/skills`（`./install.sh` 会修）；`/reload` 或重启 pi |
-| subagent 工具不存在 | `~/.pi/agent/extensions/subagent/` 缺失 → 重跑 `invest-system/install.sh` |
+| pi 里 skill 不出现 | `settings.json` 的 `skills` 路径是否指向 `investment/skills`（`./install.sh` 会修）；`/reload` 或重启 pi |
+| subagent 工具不存在 | `~/.pi/agent/extensions/subagent/` 缺失 → 重跑 `investment/install.sh` |
 | 飞书无响应 | 检查 FEISHU_APP_ID/SECRET 环境变量、事件订阅（长连接）、`~/.bubbles/bubblesd.log` |
 | `bubbles` 连不上 daemon | `bubblesd` 未启动 → `systemctl start bubblesd`（或 `make service` / `bubbles daemon start`） |
 | daemon 异常退出 | `journalctl -u bubblesd -b` + `~/.bubbles/bubblesd.log`（panic 栈也写进该文件）；systemd 托管下会自动拉起 |
@@ -140,8 +140,8 @@ echo '{"keys":[...]}' > ~/.web_search_keys.json   # Tavily（可选）
 
 | 内容 | 位置 |
 |---|---|
-| 代码/技能包 | `<repo>/invest-system/`（skills/prompts/agents/install.sh/create-tasks.sh） |
+| 代码/技能包 | `<repo>/investment/`（skills/prompts/agents/install.sh/create-tasks.sh） |
 | 二进制 | `/usr/local/bin/{bubbles,bubblesd}` |
 | daemon 数据（含持仓 DB） | `~/.bubbles/`（bubbles.db / config.yaml / bubblesd.log） |
 | pi 装配 | `~/.pi/agent/{settings.json,skills,prompts,agents,extensions}` |
-| 数据根 | `invest-system/`（policy.yaml / decision-log.md / _snapshots/ / stocks/ …；`INVEST_ROOT` 可覆盖） |
+| 数据根 | `investment/`（policy.yaml / decision-log.md / _snapshots/ / stocks/ …；`INVEST_ROOT` 可覆盖） |

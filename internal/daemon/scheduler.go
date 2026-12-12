@@ -20,6 +20,7 @@ import (
 	"github.com/pauluszhou/bubbles/internal/ipc"
 	"github.com/pauluszhou/bubbles/internal/model"
 	"github.com/pauluszhou/bubbles/internal/store"
+	"github.com/pauluszhou/bubbles/investment"
 )
 
 // FeishuStopper is an interface for stopping the Feishu channel during shutdown.
@@ -69,6 +70,7 @@ type Scheduler struct {
 	quit           chan struct{}           // signals goroutines to stop
 	feishuStopper  FeishuStopper
 	feishuNotifier FeishuNotifier
+	investment     *investment.Service // optional investment analysis module
 }
 
 // cronParser 同时接受标准 5 段 cron（分 时 日 月 周）和带秒的 6 段 cron
@@ -106,6 +108,14 @@ func (s *Scheduler) SetFeishuNotifier(notifier FeishuNotifier) {
 	s.feishuNotifier = notifier
 	s.executor.SetFeishuNotifier(notifier)
 	slog.Info("scheduler: feishu notifier registered")
+}
+
+// SetInvestment wires the investment analysis system (holdings domain) into the
+// daemon. It is optional: without it the holding.* IPC methods return a clear
+// error instead of panicking.
+func (s *Scheduler) SetInvestment(inv *investment.Service) {
+	s.investment = inv
+	slog.Info("scheduler: investment module registered")
 }
 
 // Run starts the scheduler and IPC server, blocks until shutdown.

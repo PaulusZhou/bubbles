@@ -1,11 +1,11 @@
-# invest-system — 个人投资决策系统（pi 技能包）
+# investment — 个人投资决策系统（pi 技能包）
 
-决策驱动的投研体系独立技能包：**一个决策骨架、两个证据生产者、两个信号输入、一个复盘、一个特例**，加数据通道与 pi 角色 agents。与 `investment/`（知识库/产出目录）解耦：**本包只含流程定义，产出仍写入 `investment/`**。
+决策驱动的投研体系技能包：**一个决策骨架、两个证据生产者、两个信号输入、一个复盘、一个特例**，加数据通道与 pi 角色 agents。流程定义（`skills/` `agents/` `prompts/`）与产出（`policy.yaml` `decision-log.md` `stocks/` …）同处 `investment/`：**本包只含流程定义，产出写到工作区根**。
 
 ## 安装
 
 ```bash
-cd /Users/pauluszhou/Projects/bubbles/invest-system
+cd <repo>/investment
 ./install.sh        # 装配 skill/prompt/agent
 ./create-tasks.sh   # 注册 5 条 bubbles 定时流水线（需 bubblesd）
 ```
@@ -77,7 +77,7 @@ cd /Users/pauluszhou/Projects/bubbles/invest-system
 ## 结构
 
 ```
-invest-system/
+investment/
 ├── install.sh                  # 一键装配（幂等）
 ├── create-tasks.sh             # 注册 5 条定时流水线（--dry-run 可预览）
 ├── skills/                     # 13 个 skill（详见上表）
@@ -101,9 +101,9 @@ invest-system/
 **归档**：旧文档按月归档到 `_archive/YYYY-MM/`（保留目录结构，台账/脚本永不归档）：
 
 ```bash
-bubbles archive invest-system --days 90        # 归档 90 天前的文档
-bubbles archive invest-system --before 2026-07-01
-bubbles archive invest-system --dry-run        # 预览
+bubbles archive investment --days 90        # 归档 90 天前的文档
+bubbles archive investment --before 2026-07-01
+bubbles archive investment --dry-run        # 预览
 ```
 豁免：`policy.yaml`、`decision-log.md`（决策台账）、`_archive/`、隐藏文件、默认排除 `SKILL.md`/`scripts/`/`references/`（`--exclude` 可调）。
 
@@ -117,7 +117,7 @@ lark-cli auth login --domain drive,docs,markdown          # 换机/重装时设�
 
 决策书在流程中由 agent 顺手上传（见 prompts 第 6 步），飞书消息附文档链接。
 
-**批量同步（备用）**：`bubbles upload invest-system --user [--docx]`——自带增量状态、目录镜像、md→docx 导入，适合全量归档；状态在 `~/.bubbles/feishu-drive-state.json`。
+**批量同步（备用）**：`bubbles upload investment --user [--docx]`——自带增量状态、目录镜像、md→docx 导入，适合全量归档；状态在 `~/.bubbles/feishu-drive-state.json`。
 
 ## 依赖
 

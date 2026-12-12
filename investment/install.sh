@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# invest-system 安装脚本（幂等，可重复执行）
+# investment 安装脚本（幂等，可重复执行）
 # 目标工作区 = ~/.bubbles/config.yaml 的 work_dir（INVEST_ROOT 可覆盖，兜底为包目录）
 # 动作：把最新的 skills/agents/prompts 同步进工作区 → 数据骨架 → pi 装配（软链到工作区）
 # 依赖：pi >= 1.3.0；subagent 扩展（缺省时自动安装）；bubblesd（决策落库用）
@@ -9,7 +9,7 @@ KIT="$(cd "$(dirname "$0")" && pwd)"
 PI_DIR="$HOME/.pi/agent"
 PI_EXAMPLES="$PI_DIR/install/releases/1.3.0/node_modules/@earendil-works/pi-coding-agent/examples/extensions/subagent"
 
-echo "== invest-system 安装 =="
+echo "== investment 安装 =="
 echo "包目录: $KIT"
 
 # 0) 目标工作区：INVEST_ROOT > config work_dir > 包目录

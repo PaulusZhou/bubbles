@@ -70,7 +70,7 @@ description: 持仓决策评审技能（决策骨架，持仓与新股两个流�
 4. 持仓汇总 → `holding/持仓汇总.md` 更新价格与待拍板清单；飞书推送摘要
 **沙盒模式**（policy sandbox.mode=true）：buy/add/sell 额外标注【沙盒】，只落库不推真仓，连续 2 次月度纪律 A 级后才退出沙盒。
 
-## 角色分工（pi agent 定义，`invest-system/agents/`）
+## 角色分工（pi agent 定义，`investment/agents/`）
 
 | 角色 | agent | 职责 | 模型档位 |
 |---|---|---|---|

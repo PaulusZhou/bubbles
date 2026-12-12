@@ -22,9 +22,9 @@ var archiveCmd = &cobra.Command{
 	Short: "按时间归档旧文档到 _archive/YYYY-MM/（可配合 bubbles upload 同步到飞书）",
 	Long: `把目录中"过期"的文档移动到 {dir}/_archive/YYYY-MM/ 下（保留相对路径结构）：
 
-  bubbles archive invest-system --days 90          # 归档 90 天前的文档
-  bubbles archive invest-system --before 2026-07-01
-  bubbles archive invest-system/stocks --dry-run   # 预览
+  bubbles archive investment --days 90          # 归档 90 天前的文档
+  bubbles archive investment --before 2026-07-01
+  bubbles archive investment/stocks --dry-run   # 预览
 
 永不归档：policy.yaml、decision-log.md（决策台账）、_archive/ 本身、隐藏文件，
 以及 --exclude 匹配的路径（默认排除 SKILL.md、scripts/、references/）。

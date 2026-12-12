@@ -16,6 +16,7 @@ import (
 	"github.com/pauluszhou/bubbles/internal/daemon"
 	"github.com/pauluszhou/bubbles/internal/feishu"
 	"github.com/pauluszhou/bubbles/internal/store"
+	"github.com/pauluszhou/bubbles/investment"
 )
 
 func main() {
@@ -74,6 +75,15 @@ func main() {
 
 	// 创建调度器
 	scheduler := daemon.NewScheduler(s, cfg)
+
+	// 装配投资分析系统（持仓/组合域）：共享同一个 SQLite 句柄，
+	// 由 investment 包自行迁移 holdings 表。
+	inv, err := investment.New(s.DB())
+	if err != nil {
+		slog.Error("failed to initialise investment module", "error", err)
+		os.Exit(1)
+	}
+	scheduler.SetInvestment(inv)
 
 	// 如果配置了飞书，启动飞书 Channel
 	if cfg.FeishuAppID != "" {
@@ -159,9 +169,9 @@ func main() {
 				return fch.HandleReforkCommand(ctx, ch, msg)
 			})
 
-			// 注册 /holding 命令：查看与修改持仓（SQLite 持仓库）
+			// 注册 /holding 命令：查看与修改持仓（投资分析模块持仓库）
 			holdingHandler := func(ctx context.Context, ch types.Channel, msg *types.NormalizedMessage) error {
-				return feishu.HandleHoldingCommand(ctx, ch, msg, s)
+				return feishu.HandleHoldingCommand(ctx, ch, msg, inv)
 			}
 			fch.RegisterCommand("/holding", holdingHandler)
 
